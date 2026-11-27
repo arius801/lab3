@@ -247,3 +247,12 @@ npx @redocly/cli lint api/*.yaml
 
 # هذا للتحقق من اوبن ايبي
 npx --yes --registry=https://registry.npmmirror.com @redocly/cli lint "api/*.yaml"
+
+# Лабораторная работа №5. CI/CD
+
+Для CI/CD добавлены три исполняемых Node.js-сервиса: `catalog-service`, `inventory-service` и `order-service` в каталоге `services/`.
+
+Пайплайн GitHub Actions находится в `.github/workflows/ci-cd.yml` и запускается при `push` в `main` и при создании/обновлении Pull Request в `main`. Для каждого из трёх сервисов он устанавливает зависимости, выполняет сборку, запускает unit-тесты и собирает Docker-образ. После успешного CI при `push` в `main` образ `catalog-service` публикуется в GitHub Container Registry (GHCR).
+
+Подробные инструкции по запуску, проверке CI/CD и демонстрации неуспешного теста находятся в [`docs/cicd.md`](docs/cicd.md).
+

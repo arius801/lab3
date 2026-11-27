@@ -1,0 +1,15 @@
+{
+  "name": "catalog-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node.js implementation scaffold for catalog-service",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test test/*.test.js",
+    "start": "node dist/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
