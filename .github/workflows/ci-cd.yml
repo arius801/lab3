@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      # Список микросервисов, для которых выполняются сборка, тестирование и создание Docker-образов.
       matrix:
         service:
           - catalog-service
