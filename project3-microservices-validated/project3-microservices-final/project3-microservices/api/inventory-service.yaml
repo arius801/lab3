@@ -63,6 +63,31 @@ paths:
       operationId: post_internal_v1_reservations
       security:
       - bearerAuth: []
+  /internal/v1/reservations/{reservationId}/commit:
+    post:
+      tags: [internal]
+      summary: Зафиксировать резерв после успешной оплаты
+      parameters:
+      - in: path
+        name: reservationId
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Резерв зафиксирован
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Reservation'}
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Резерв уже освобождён
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+      operationId: post_internal_v1_reservations_reservationId_commit
+      security:
+      - bearerAuth: []
   /internal/v1/reservations/{reservationId}/release:
     post:
       tags: [internal]
@@ -105,7 +130,7 @@ components:
       properties:
         id: {type: string, format: uuid}
         orderId: {type: string, format: uuid}
-        status: {type: string, enum: [RESERVED, RELEASED, FAILED]}
+        status: {type: string, enum: [RESERVED, COMMITTED, RELEASED, FAILED]}
     Problem:
       type: object
       required: [title, status]

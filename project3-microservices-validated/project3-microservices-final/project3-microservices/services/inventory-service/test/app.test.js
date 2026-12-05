@@ -59,3 +59,21 @@ test('released reservation restores stock once', async () => {
     assert.equal(stock.available, 10);
   });
 });
+
+test('committed reservation keeps stock deducted and cannot be released', async () => {
+  const server = createInventoryService();
+  await withServer(server, async (baseUrl) => {
+    const reservation = await fetch(`${baseUrl}/internal/v1/reservations`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'Idempotency-Key': 'test-reserve-commit-001' },
+      body: JSON.stringify({ orderId: 'order-commit', items: [{ sku: 'KB-100', quantity: 2 }] }),
+    }).then((response) => response.json());
+    const commit = await fetch(`${baseUrl}/internal/v1/reservations/${reservation.id}/commit`, { method: 'POST' });
+    assert.equal(commit.status, 200);
+    assert.equal((await commit.json()).status, 'COMMITTED');
+    const release = await fetch(`${baseUrl}/internal/v1/reservations/${reservation.id}/release`, { method: 'POST' });
+    assert.equal(release.status, 200);
+    const stock = await fetch(`${baseUrl}/internal/v1/stock/KB-100`).then((response) => response.json());
+    assert.equal(stock.available, 8);
+  });
+});

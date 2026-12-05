@@ -255,4 +255,31 @@ npx --yes --registry=https://registry.npmmirror.com @redocly/cli lint "api/*.yam
 Пайплайн GitHub Actions находится в `.github/workflows/ci-cd.yml` и запускается при `push` в `main` и при создании/обновлении Pull Request в `main`. Для каждого из трёх сервисов он устанавливает зависимости, выполняет сборку, запускает unit-тесты и собирает Docker-образ. После успешного CI при `push` в `main` образ `catalog-service` публикуется в GitHub Container Registry (GHCR).
 
 Подробные инструкции по запуску, проверке CI/CD и демонстрации неуспешного теста находятся в [`docs/cicd.md`](docs/cicd.md).
+## Лабораторная работа №4. Реализация микросервисов
+Реализованы пять бизнес-сервисов: catalog, inventory, order, payment и notification.
+
+Дополнительно реализованы API Gateway и mock-broker для маршрутизации запросов и асинхронного обмена событиями.
+
+Проверены:
+- Успешное создание заказа и подтверждение оплаты.
+- Отказ оплаты, отмена заказа и компенсация резерва товара по Saga.
+- Идемпотентность операций с использованием Idempotency-Key.
+- Unit-тесты и интеграционные тесты.
+
+Запуск:
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
+docker compose ps
+```
+
+Тестирование:
+```powershell
+npm ci
+npm test
+```
+
+Демонстрационные сценарии: docs/demo-scenarios.md
+
+Подробный отчёт: docs/lab4-implementation.md
 

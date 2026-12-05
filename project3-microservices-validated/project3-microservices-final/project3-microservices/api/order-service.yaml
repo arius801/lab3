@@ -137,6 +137,11 @@ components:
               productId: {type: string, format: uuid}
               quantity: {type: integer, minimum: 1}
         customerEmail: {type: string, format: email}
+        demoPaymentResult:
+          type: string
+          enum: [SUCCESS, FAILED]
+          default: SUCCESS
+          description: Только для демонстрации мок-платёжного провайдера; в реальной интеграции результат приходит от провайдера.
     Order:
       type: object
       required: [id, status, total, currency, createdAt]

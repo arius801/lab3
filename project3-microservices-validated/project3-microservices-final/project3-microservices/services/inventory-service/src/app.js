@@ -7,7 +7,7 @@ function sendJson(response, statusCode, payload, contentType = 'application/json
 }
 
 function sendProblem(response, status, title, detail) {
-  sendJson(response, status, { title, status, detail }, 'application/problem+json; charset=utf-8');
+  sendJson(response, status, { type: 'about:blank', title, status, detail, traceId: randomUUID() }, 'application/problem+json; charset=utf-8');
 }
 
 async function readJson(request) {
@@ -75,6 +75,15 @@ function createInventoryService() {
         reservations.set(reservation.id, reservation);
         idempotency.set(key, { fingerprint, reservation });
         return sendJson(response, 201, reservation);
+      }
+
+      const commitMatch = url.pathname.match(/^\/internal\/v1\/reservations\/([^/]+)\/commit$/);
+      if (request.method === 'POST' && commitMatch) {
+        const reservation = reservations.get(decodeURIComponent(commitMatch[1]));
+        if (!reservation) return sendProblem(response, 404, 'Not Found', 'Reservation was not found');
+        if (reservation.status === 'RELEASED') return sendProblem(response, 409, 'Conflict', 'A released reservation cannot be committed');
+        if (reservation.status === 'RESERVED') reservation.status = 'COMMITTED';
+        return sendJson(response, 200, reservation);
       }
 
       const releaseMatch = url.pathname.match(/^\/internal\/v1\/reservations\/([^/]+)\/release$/);

@@ -1,0 +1,14 @@
+{
+  "name": "electroshop-microservices-labs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lab 3, 4 and 5 microservices project",
+  "scripts": {
+    "test:integration": "node --test tests/*.test.js",
+    "test:services": "node --test services/catalog-service/test/app.test.js services/inventory-service/test/app.test.js services/order-service/test/app.test.js services/payment-service/test/app.test.js services/notification-service/test/app.test.js infrastructure/api-gateway/test/app.test.js infrastructure/mock-broker/test/app.test.js",
+    "test": "npm run test:services && npm run test:integration"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

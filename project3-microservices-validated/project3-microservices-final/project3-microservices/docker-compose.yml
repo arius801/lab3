@@ -1,0 +1,113 @@
+services:
+  mock-broker:
+    build: ./infrastructure/mock-broker
+    environment:
+      PORT: 3100
+    expose: ["3100"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+
+  catalog-service:
+    build: ./services/catalog-service
+    environment: {PORT: 3001}
+    expose: ["3001"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+
+  inventory-service:
+    build: ./services/inventory-service
+    environment: {PORT: 3002}
+    expose: ["3002"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+
+  order-service:
+    build: ./services/order-service
+    environment:
+      PORT: 3003
+      CATALOG_SERVICE_URL: http://catalog-service:3001
+      INVENTORY_SERVICE_URL: http://inventory-service:3002
+      EVENT_BUS_URL: http://mock-broker:3100
+      POLL_INTERVAL_MS: 250
+    expose: ["3003"]
+    depends_on:
+      catalog-service: {condition: service_healthy}
+      inventory-service: {condition: service_healthy}
+      mock-broker: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3003/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+
+  payment-service:
+    build: ./services/payment-service
+    environment:
+      PORT: 3004
+      EVENT_BUS_URL: http://mock-broker:3100
+      PAYMENT_RESULT: ${PAYMENT_RESULT:-SUCCESS}
+      PROVIDER_CALLBACK_SECRET: ${PROVIDER_CALLBACK_SECRET:-}
+      POLL_INTERVAL_MS: 250
+    expose: ["3004"]
+    depends_on:
+      mock-broker: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3004/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+
+  notification-service:
+    build: ./services/notification-service
+    environment:
+      PORT: 3005
+      EVENT_BUS_URL: http://mock-broker:3100
+      POLL_INTERVAL_MS: 250
+    expose: ["3005"]
+    depends_on:
+      mock-broker: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3005/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+
+  api-gateway:
+    build: ./infrastructure/api-gateway
+    environment:
+      PORT: 8080
+      CATALOG_SERVICE_URL: http://catalog-service:3001
+      ORDER_SERVICE_URL: http://order-service:3003
+      INVENTORY_SERVICE_URL: http://inventory-service:3002
+      NOTIFICATION_SERVICE_URL: http://notification-service:3005
+    ports: ["8080:8080"]
+    depends_on:
+      catalog-service: {condition: service_healthy}
+      order-service: {condition: service_healthy}
+      inventory-service: {condition: service_healthy}
+      notification-service: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+
+networks:
+  backend:
+    driver: bridge

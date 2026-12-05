@@ -1,0 +1,103 @@
+{
+  "info": {
+    "_postman_id": "5f0b4a1a-0c44-4e8a-b2c5-4f7d8f6c1004",
+    "name": "ElectroShop Lab 4",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "List products via Gateway",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/products"
+      }
+    },
+    {
+      "name": "Create successful order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) { pm.collectionVariables.set('orderId', pm.response.json().id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "postman-success-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [{\"productId\": \"d2719a12-66c8-4f5e-8c44-1eabed29ab31\", \"quantity\": 1}],\n  \"customerEmail\": \"buyer@example.com\",\n  \"demoPaymentResult\": \"SUCCESS\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/orders"
+      }
+    },
+    {
+      "name": "Get created order",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/orders/{{orderId}}"
+      }
+    },
+    {
+      "name": "Create order with failed mock payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "postman-failed-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [{\"productId\": \"d2719a12-66c8-4f5e-8c44-1eabed29ab31\", \"quantity\": 1}],\n  \"customerEmail\": \"buyer@example.com\",\n  \"demoPaymentResult\": \"FAILED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/orders"
+      }
+    },
+    {
+      "name": "List notifications via Gateway",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/notifications"
+      }
+    }
+  ]
+}

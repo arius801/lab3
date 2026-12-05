@@ -28,7 +28,7 @@ function sendJson(response, statusCode, payload, contentType = 'application/json
 }
 
 function sendProblem(response, status, title, detail) {
-  sendJson(response, status, { title, status, detail }, 'application/problem+json; charset=utf-8');
+  sendJson(response, status, { type: 'about:blank', title, status, detail, traceId: randomUUID() }, 'application/problem+json; charset=utf-8');
 }
 
 async function readJson(request) {
