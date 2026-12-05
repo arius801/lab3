@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-
+# Безопасное использование GITHUB_TOKEN для авторизации в GitHub Container Registry без хранения паролей в коде هذا سبعه 
 permissions:
   contents: read
   packages: write
@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      # Список микросервисов, для которых выполняются сборка, тестирование и создание Docker-образов.
       matrix:
         service:
           - catalog-service
